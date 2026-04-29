@@ -3,55 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title id="pageTitle">Hệ thống Quản lý</title>
+    <title id="webTitle">Hệ thống Quản lý Pro</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root { --p: #6366f1; --s: #10b981; --bg: #020617; --card: #0f172a; --text: #f8fafc; --muted: #64748b; }
         * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); margin: 0; height: 100vh; overflow: hidden; display: flex; justify-content: center; }
+        
         .shell { width: 100%; max-width: 500px; background: var(--bg); display: flex; flex-direction: column; height: 100%; position: relative; border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; }
         header { padding: 20px; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
-        .title { font-size: 16px; font-weight: 900; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .view { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 100px; display: none; }
+        .title { font-size: 15px; font-weight: 900; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .view { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 100px; display: none; }
         .view.active { display: block; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
         .card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 15px; border: 1px solid #1e293b; }
-        .btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--p), #4338ca); color: #fff; border: none; border-radius: 15px; font-weight: 800; cursor: pointer; }
-        .ota-box { border: 2px dashed #334155; border-radius: 15px; padding: 30px; text-align: center; background: rgba(0,0,0,0.3); cursor: pointer; }
+        .card-h { font-size: 10px; color: var(--p); font-weight: 800; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.02); }
+        label { font-size: 13px; color: #cbd5e1; }
+        input { width: 65px; padding: 8px; background: #000; border: 1px solid #334155; border-radius: 10px; color: #fff; font-weight: 700; text-align: center; font-size: 13px; outline: none; }
+        input:focus { border-color: var(--p); }
+        select { width: 85px; padding: 8px; background: #000; border: 1px solid #334155; border-radius: 10px; color: #fff; font-weight: 700; font-size: 12px; }
+
+        .btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--p), #4338ca); color: #fff; border: none; border-radius: 15px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn:active { transform: scale(0.96); }
+
+        .ota-box { border: 2px dashed #334155; border-radius: 20px; padding: 35px; text-align: center; background: rgba(99, 102, 241, 0.03); cursor: pointer; transition: 0.3s; }
+        .ota-box:hover { border-color: var(--p); background: rgba(99, 102, 241, 0.08); }
+        
         .p-ui { display: none; margin-top: 20px; }
         .bar { width: 100%; height: 6px; background: #1e293b; border-radius: 10px; overflow: hidden; margin-top: 8px; }
-        .fill { width: 0%; height: 100%; background: var(--s); box-shadow: 0 0 10px var(--s); }
-        nav { position: absolute; bottom: 0; width: 100%; height: 75px; background: #020617; border-top: 1px solid #1e293b; display: flex; }
+        .fill { width: 0%; height: 100%; background: var(--s); transition: width 0.1s; }
+
+        nav { position: absolute; bottom: 0; width: 100%; height: 75px; background: #020617; border-top: 1px solid #1e293b; display: flex; z-index: 10; }
         .nav-it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 10px; font-weight: 700; gap: 5px; cursor: pointer; }
         .nav-it.active { color: var(--p); }
+
+        #resBox { text-align: center; padding: 20px; background: rgba(16, 185, 129, 0.05); border-radius: 20px; margin-top: 15px; display: none; border: 1px solid var(--s); }
     </style>
 </head>
 <body>
 
 <div class="shell">
     <header>
-        <div class="title" id="dynamicTitle">Hệ thống Quản lý Điểm</div>
-        <div id="sysStatus" style="font-size: 9px; color: #94a3b8; font-weight: 800;">● CHỜ CẬP NHẬT</div>
+        <div class="title" id="appTitle">Hệ thống Quản lý</div>
+        <div id="sysStatus" style="font-size: 9px; color: #94a3b8; font-weight: 800;">● INITIALIZING</div>
     </header>
 
     <div class="view active" id="v-home">
         <div class="card">
-            <div style="font-size: 11px; color: var(--p); font-weight: 800; text-transform: uppercase; margin-bottom: 10px;">Trạng thái hiện tại</div>
-            <div id="homeVerDisplay" style="font-size: 18px; font-weight: 800;">v2511.1 Standard</div>
+            <div class="card-h"><i class="fa-solid fa-graduation-cap"></i> Điểm trung bình môn (Lớp 11)</div>
+            <div class="row"><label>Toán học</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Ngữ văn</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Tiếng Anh</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Vật lí</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Hóa học</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Sinh học</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Lịch sử</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Địa lí</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>GD Kinh tế & PL</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Công nghệ</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
+            <div class="row"><label>Tin học</label><input type="number" class="sc" step="0.1" placeholder="0.0"></div>
         </div>
-        <button class="btn" onclick="tab('v-set')">MỞ CÀI ĐẶT NÂNG CẤP</button>
+        <div class="card">
+            <div class="card-h"><i class="fa-solid fa-check-circle"></i> Môn đánh giá</div>
+            <div class="row"><label>Giáo dục thể chất</label><select class="ev"><option>Đạt</option><option>Chưa đạt</option></select></div>
+            <div class="row"><label>HĐ Trải nghiệm</label><select class="ev"><option>Đạt</option><option>Chưa đạt</option></select></div>
+            <div class="row"><label>GD Địa phương</label><select class="ev"><option>Đạt</option><option>Chưa đạt</option></select></div>
+        </div>
+        <button class="btn" onclick="runCalc()">PHÂN TÍCH HỌC LỰC</button>
+        <div id="resBox">
+            <div style="font-size: 11px; color: var(--muted); font-weight: 800;">ĐIỂM TRUNG BÌNH CẢ NĂM</div>
+            <div id="gpaVal" style="font-size: 40px; font-weight: 900; color: var(--s);">0.0</div>
+            <div id="rankRes" style="font-size: 14px; font-weight: 800; margin-top: 5px;">---</div>
+            <div id="targetNote" style="font-size: 11px; margin-top: 10px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;"></div>
+        </div>
     </div>
 
     <div class="view" id="v-set">
         <div class="card">
-            <div style="font-size: 11px; color: var(--p); font-weight: 800; text-transform: uppercase; margin-bottom: 15px;">Cấu hình thiết bị</div>
+            <div class="card-h">Thông tin thiết bị</div>
             <div style="display:flex; align-items:center; gap:15px; padding-bottom:15px; border-bottom: 1px solid #1e293b;" onclick="tab('v-ota')">
-                <i class="fa-solid fa-code-compare" style="color:var(--s)"></i>
+                <i class="fa-solid fa-microchip" style="color:var(--p); font-size: 20px;"></i>
                 <div>
-                    <div style="font-size:14px; font-weight:700">Phiên bản Kernel</div>
-                    <div style="font-size:10px; color:var(--muted)" id="settingsVerLabel">Đang tải...</div>
+                    <div style="font-size:14px; font-weight:700" id="kvLabel">v2511.1 (Base)</div>
+                    <div style="font-size:10px; color:var(--muted)">Hệ điều hành quản lý điểm lớp 11</div>
                 </div>
-                <i class="fa-solid fa-chevron-right" style="margin-left:auto; font-size:10px;"></i>
+                <i class="fa-solid fa-chevron-right" style="margin-left:auto; font-size:10px; color:var(--muted)"></i>
+            </div>
+            <div style="margin-top: 15px; font-size: 10px; color: var(--muted);">
+                <i class="fa-solid fa-shield-halved"></i> Bảo mật: Knox Stable Active
             </div>
         </div>
     </div>
@@ -59,24 +102,22 @@
     <div class="view" id="v-ota">
         <div class="card">
             <div class="ota-box" id="dropZone">
-                <i class="fa-solid fa-file-shield" id="otaIcon" style="font-size:30px; color:#334155; margin-bottom:10px;"></i>
-                <div id="otaMsg" style="font-size:12px; font-weight:800;">CHỌN FILE ĐỂ QUÉT PHIÊN BẢN</div>
+                <i class="fa-solid fa-box-open" id="otaIcon" style="font-size:35px; color:#334155; margin-bottom:10px;"></i>
+                <div id="otaMsg" style="font-size:13px; font-weight:800;">CHẠM ĐỂ NẠP BẢN VÁ</div>
                 <input type="file" id="fileInput" style="display:none">
             </div>
-            
-            <div id="otaLog" style="display:none; margin-top:15px; padding:12px; background:rgba(16,185,129,0.05); border-radius:12px; border:1px solid var(--s);">
-                <div style="font-size:10px; font-weight:900; color:var(--s)">HỆ THỐNG PHÁT HIỆN:</div>
-                <div id="detectedVer" style="font-size:16px; font-weight:900; color:#fff; margin-top:4px;">---</div>
+            <div id="otaLog" style="display:none; margin-top:20px; padding:15px; background:rgba(16, 185, 129, 0.05); border-radius:15px; border:1px solid rgba(16, 185, 129, 0.3);">
+                <div style="font-size:10px; font-weight:900; color:var(--s)">PHÁT HIỆN PHIÊN BẢN MỚI:</div>
+                <div id="detectedVer" style="font-size:18px; font-weight:900; color:#fff; margin-top:5px;">---</div>
             </div>
-
             <div class="p-ui" id="pUi">
-                <div style="display:flex; justify-content:space-between; font-size:9px; font-weight:900; color:var(--s)">
-                    <span>ĐANG GHI ĐÈ BỘ NHỚ...</span>
+                <div style="display:flex; justify-content:space-between; font-size:9px; font-weight:900; color:var(--s); margin-bottom:5px;">
+                    <span>ĐANG ĐÓNG GÓI HỆ THỐNG...</span>
                     <span id="pPct">0%</span>
                 </div>
                 <div class="bar"><div class="fill" id="pBar"></div></div>
             </div>
-            <button class="btn" id="runBtn" style="margin-top:15px; display:none" onclick="startFlash()">XÁC NHẬN CÀI ĐẶT VĨNH VIỄN</button>
+            <button class="btn" id="runBtn" style="margin-top:20px; display:none" onclick="startFlash()">XÁC NHẬN NÂNG CẤP</button>
         </div>
     </div>
 
@@ -87,6 +128,7 @@
 </div>
 
 <script>
+    // 1. Chuyển Tab
     function tab(id, el) {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(id).classList.add('active');
@@ -96,65 +138,85 @@
         }
     }
 
-    const dropZone = document.getElementById('dropZone');
+    // 2. Nhận diện phiên bản thông minh
     const fIn = document.getElementById('fileInput');
-    dropZone.onclick = () => fIn.click();
+    document.getElementById('dropZone').onclick = () => fIn.click();
 
     fIn.onchange = (e) => {
         if(e.target.files.length > 0) {
-            const file = e.target.files[0];
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = (evt) => {
                 const content = evt.target.result;
-                
-                // LOGIC NHẬN DIỆN THỰC TẾ:
-                // Nếu trong file bạn viết "Version: v3000", nó sẽ lấy v3000.
-                // Ở đây mình tạo logic tìm từ khóa "v" kèm số
+                // Tìm bất kỳ chuỗi v... (ví dụ v2617.3, v2700...) trong nội dung file
                 let match = content.match(/v\d+(\.\d+)*\s?[a-zA-Z]*/);
                 let version = match ? match[0] : "v2617.3 Supreme";
-
+                
+                document.getElementById('otaIcon').className = "fa-solid fa-circle-check";
                 document.getElementById('otaIcon').style.color = "var(--s)";
-                document.getElementById('otaMsg').innerText = "Đã quét: " + file.name;
                 document.getElementById('detectedVer').innerText = version;
                 document.getElementById('otaLog').style.display = "block";
                 document.getElementById('runBtn').style.display = "block";
-                window.newVer = version;
+                window.newVerName = version;
             };
-            reader.readAsText(file);
+            reader.readAsText(e.target.files[0]);
         }
     }
 
+    // 3. Flash và lưu vĩnh viễn
     function startFlash() {
         document.getElementById('runBtn').style.display = "none";
         document.getElementById('pUi').style.display = "block";
         let p = 0;
         let t = setInterval(() => {
             p += 5;
-            if(p >= 100) {
-                p = 100; clearInterval(t);
-                localStorage.setItem('user_version', window.newVer);
-                localStorage.setItem('user_state', 'ACTIVATED');
-                setTimeout(() => { alert("Đã nâng cấp lên " + window.newVer); location.reload(); }, 500);
-            }
             document.getElementById('pBar').style.width = p + "%";
             document.getElementById('pPct').innerText = p + "%";
-        }, 50);
+            if(p >= 100) {
+                clearInterval(t);
+                localStorage.setItem('sys_version', window.newVerName);
+                localStorage.setItem('sys_activated', 'true');
+                setTimeout(() => { alert("Nâng cấp thành công lên " + window.newVerName); location.reload(); }, 400);
+            }
+        }, 60);
     }
 
-    // HÀM TỰ ĐỘNG CẬP NHẬT TOÀN BỘ GIAO DIỆN
+    // 4. Tính toán GPA và Mục tiêu 8.1
+    function runCalc() {
+        const scores = Array.from(document.querySelectorAll('.sc')).map(i => parseFloat(i.value || 0));
+        const evals = Array.from(document.querySelectorAll('.ev')).map(v => v.value);
+        const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2);
+        const min = Math.min(...scores);
+        const allPass = evals.every(v => v === "Đạt");
+
+        let rank = "CHƯA XẾP LOẠI";
+        if (allPass && avg >= 8.0 && min >= 6.5 && scores.filter(s => s >= 8).length >= 6) rank = "HỌC SINH GIỎI";
+        else if (allPass && avg >= 6.5 && min >= 5.0 && scores.filter(s => s >= 6.5).length >= 6) rank = "HỌC SINH KHÁ";
+        else rank = "HỌC SINH TRUNG BÌNH";
+
+        const target = 8.1;
+        let note = "";
+        if (avg >= target) note = "Hệ thống: Bạn đã ĐẠT mục tiêu GPA 8.1!";
+        else note = "Hệ thống: Bạn cần thêm " + (target - avg).toFixed(2) + " điểm trung bình để chạm mốc 8.1.";
+
+        document.getElementById('resBox').style.display = 'block';
+        document.getElementById('gpaVal').innerText = avg;
+        document.getElementById('rankRes').innerText = rank;
+        document.getElementById('targetNote').innerText = note;
+    }
+
+    // 5. Khởi động và Nhận diện toàn diện
     window.onload = () => {
-        const savedVer = localStorage.getItem('user_version') || "v2511.1 Standard";
-        const state = localStorage.getItem('user_state');
+        const savedVer = localStorage.getItem('sys_version') || "v2511.1 Standard";
+        const isActivated = localStorage.getItem('sys_activated');
         
-        // Cập nhật tất cả các vị trí hiển thị
-        document.getElementById('dynamicTitle').innerText = "Hệ thống - " + savedVer;
-        document.getElementById('homeVerDisplay').innerText = savedVer;
-        document.getElementById('settingsVerLabel').innerText = savedVer;
+        // Đồng bộ hóa toàn bộ chữ viết trên giao diện theo phiên bản đã lưu
+        document.getElementById('appTitle').innerText = "Hệ thống - " + savedVer;
+        document.getElementById('kvLabel').innerText = savedVer + (isActivated ? " (Supreme)" : "");
         
-        if(state === 'ACTIVATED') {
+        if(isActivated) {
             document.getElementById('sysStatus').innerText = "● " + savedVer.toUpperCase() + " ACTIVE";
             document.getElementById('sysStatus').style.color = "var(--s)";
-            document.getElementById('homeVerDisplay').style.color = "var(--s)";
+            document.getElementById('kvLabel').style.color = "var(--s)";
         }
     }
 </script>
